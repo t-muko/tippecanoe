@@ -312,7 +312,7 @@ static long long scale_geometry(struct serialization_state *sst, long long *bbox
 			long long x = geom[i].x;
 			long long y = geom[i].y;
 
-			if (additional[A_DETECT_WRAPAROUND]) {
+			if (additional[A_DETECT_WRAPAROUND] && projection->wraps) {
 				if (geom[i].op == VT_LINETO) {
 					x += offset;
 					if (has_prev) {

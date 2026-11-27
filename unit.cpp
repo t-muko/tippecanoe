@@ -528,3 +528,32 @@ TEST_CASE("Polygon cleaning drops a hole that no ring can parent", "[wagyu]") {
 		REQUIRE(get_area(out, 0, j) > 0);
 	}
 }
+
+
+TEST_CASE("EPSG:3067 tile matrix projection", "[projection][epsg3067]") {
+	long long x = 0, y = 0;
+	epsg3067totile(-548576.0, 8388608.0, 0, &x, &y);
+	REQUIRE(x == 0);
+	REQUIRE(y == 0);
+
+	epsg3067totile(500000.0, 7340032.0, 1, &x, &y);
+	REQUIRE(x == 1);
+	REQUIRE(y == 1);
+
+	double ox = 0, oy = 0;
+	tiletoepsg3067(x, y, 1, &ox, &oy);
+	REQUIRE(std::abs(ox - 500000.0) < 0.0005);
+	REQUIRE(std::abs(oy - 7340032.0) < 0.0005);
+
+	epsg3067totile(387000.123, 6672384.456, 32, &x, &y);
+	tiletoepsg3067(x, y, 32, &ox, &oy);
+	REQUIRE(std::abs(ox - 387000.123) < 0.0005);
+	REQUIRE(std::abs(oy - 6672384.456) < 0.0005);
+}
+
+TEST_CASE("EPSG:3067 converts projected metadata bounds to WGS84", "[projection][epsg3067]") {
+	double lon = 0, lat = 0;
+	epsg3067tolonlat(385917.0, 6672384.0, &lon, &lat);
+	REQUIRE(std::abs(lon - 24.9437561120) < 0.000001);
+	REQUIRE(std::abs(lat - 60.1723690138) < 0.000001);
+}

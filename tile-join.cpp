@@ -392,16 +392,16 @@ void append_tile(std::string message, int z, unsigned x, unsigned y, std::map<st
 		if (features_added_to_layer) {
 			double lat1, lon1;
 			double lat2, lon2;
-			tile2lonlat(minx, maxy, 32, &lon1, &lat1);
-			tile2lonlat(maxx, miny, 32, &lon2, &lat2);
+			tile2lonlat_for_projection(minx, maxy, 32, &lon1, &lat1);
+			tile2lonlat_for_projection(maxx, miny, 32, &lon2, &lat2);
 
 			a->minlat = std::min(a->minlat, std::min(lat1, lat2));
 			a->minlon = std::min(a->minlon, std::min(lon1, lon2));
 			a->maxlat = std::max(a->maxlat, std::max(lat1, lat2));
 			a->maxlon = std::max(a->maxlon, std::max(lon1, lon2));
 
-			tile2lonlat(minx2, maxy, 32, &lon1, &lat1);
-			tile2lonlat(maxx2, miny, 32, &lon2, &lat2);
+			tile2lonlat_for_projection(minx2, maxy, 32, &lon1, &lat1);
+			tile2lonlat_for_projection(maxx2, miny, 32, &lon2, &lat2);
 
 			a->minlon2 = std::min(a->minlon2, std::min(lon1, lon2));
 			a->maxlon2 = std::max(a->maxlon2, std::max(lon1, lon2));
@@ -1263,6 +1263,9 @@ static const struct option long_options[] = {
 	{"Input tilesets", 0, 0, 0},
 	{"read-from", required_argument, 0, 'r'},
 
+	{"Output format", 0, 0, 0},
+	{"projection", required_argument, 0, 's'},
+
 	{"Zoom levels", 0, 0, 0},
 	{"maximum-zoom", required_argument, 0, 'z'},
 	{"minimum-zoom", required_argument, 0, 'Z'},
@@ -1380,6 +1383,10 @@ int main(int argc, char **argv) {
 	while ((i = getopt_long(argc, argv, getopt_str.c_str(), real_long_options, &option_index)) != -1) {
 		switch (i) {
 		case 0:
+			break;
+
+		case 's':
+			set_projection_or_exit(optarg);
 			break;
 
 		case 'o':

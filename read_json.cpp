@@ -220,7 +220,7 @@ std::pair<int, drawvec> parse_geometry(json_object *geometry, json_pull_ptr &jp,
 	// to the right edge, or vice versa, is unexpected,
 	// so move it to the other side.
 
-	if (fix_longitudes && mb_geometry[t] == VT_POLYGON) {
+	if (fix_longitudes && projection->wraps && mb_geometry[t] == VT_POLYGON) {
 		const long long quarter_world = 1LL << 30;
 		const long long world = 1LL << 32;
 

@@ -21,6 +21,7 @@
 #include "write_json.hpp"
 #include "version.hpp"
 #include "errors.hpp"
+#include "projection.hpp"
 
 size_t max_tilestats_attributes = 1000;
 size_t max_tilestats_sample_values = 1000;
@@ -467,6 +468,25 @@ std::string stringify_strategies(std::vector<strategy> const &strategies) {
 
 void mbtiles_write_metadata(sqlite3 *db, const metadata &m, bool forcetable) {
 	char *sql, *err;
+
+	if (strcmp(projection->name, "EPSG:3067") == 0) {
+		const char *grid_metadata[][2] = {
+			{"crs", "EPSG:3067"},
+			{"tile_origin_upper_left_x", "-548576"},
+			{"tile_origin_upper_left_y", "8388608"},
+			{"tile_dimension_zoom_0", "2097152"},
+		};
+		for (const auto &item : grid_metadata) {
+			sql = sqlite3_mprintf("INSERT INTO metadata (name, value) VALUES (%Q, %Q);", item[0], item[1]);
+			if (sqlite3_exec(db, sql, NULL, NULL, &err) != SQLITE_OK) {
+				fprintf(stderr, "set %s metadata: %s\n", item[0], err);
+				if (!forcetable) {
+					exit(EXIT_SQLITE);
+				}
+			}
+			sqlite3_free(sql);
+		}
+	}
 
 	sql = sqlite3_mprintf("INSERT INTO metadata (name, value) VALUES ('name', %Q);", m.name.c_str());
 	if (sqlite3_exec(db, sql, NULL, NULL, &err) != SQLITE_OK) {

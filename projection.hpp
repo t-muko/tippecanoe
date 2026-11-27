@@ -6,12 +6,17 @@ void epsg3857totile(double ix, double iy, int zoom, long long *x, long long *y);
 void tile2lonlat(long long x, long long y, int zoom, double *lon, double *lat);
 void tiletoepsg3857(long long x, long long y, int zoom, double *ox, double *oy);
 void set_projection_or_exit(const char *optarg);
+void epsg3067totile(double ix, double iy, int zoom, long long *x, long long *y);
+void tiletoepsg3067(long long x, long long y, int zoom, double *ox, double *oy);
+void tile2lonlat_for_projection(long long x, long long y, int zoom, double *lon, double *lat);
+void epsg3067tolonlat(double x, double y, double *lon, double *lat);
 
 struct projection {
 	const char *name;
 	void (*project)(double ix, double iy, int zoom, long long *ox, long long *oy);
 	void (*unproject)(long long ix, long long iy, int zoom, double *ox, double *oy);
 	const char *alias;
+	bool wraps;
 };
 
 extern struct projection *projection;

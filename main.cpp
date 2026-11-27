@@ -2052,7 +2052,7 @@ std::pair<int, metadata> read_input(std::vector<source> &sources, char *fname, i
 
 #if 0
 				double lon, lat;
-				tile2lonlat(x, y, 32, &lon, &lat);
+				tile2lonlat_for_projection(x, y, 32, &lon, &lat);
 				printf("{\"type\":\"Feature\", \"properties\":{}, \"geometry\":{\"type\":\"Point\", \"coordinates\":[%f,%f]}}\n", lon, lat);
 #endif
 
@@ -2148,7 +2148,7 @@ std::pair<int, metadata> read_input(std::vector<source> &sources, char *fname, i
 				unsigned wx, wy;
 				decode_quadkey(here.index, &wx, &wy);
 				double lon, lat;
-				tile2lonlat(wx, wy, 32, &lon, &lat);
+				tile2lonlat_for_projection(wx, wy, 32, &lon, &lat);
 				printf("{\"type\":\"Feature\", \"properties\":{}, \"geometry\":{\"type\":\"Point\", \"coordinates\":[%f,%f]}}\n", lon, lat);
 #endif
 			}
@@ -2794,14 +2794,14 @@ std::pair<int, metadata> read_input(std::vector<source> &sources, char *fname, i
 	// mbtiles-style bounding box and center
 	double minlat = 0, minlon = 0, maxlat = 0, maxlon = 0, midlat = 0, midlon = 0;
 
-	tile2lonlat(midx, midy, maxzoom, &minlon, &maxlat);
-	tile2lonlat(midx + 1, midy + 1, maxzoom, &maxlon, &minlat);
+	tile2lonlat_for_projection(midx, midy, maxzoom, &minlon, &maxlat);
+	tile2lonlat_for_projection(midx + 1, midy + 1, maxzoom, &maxlon, &minlat);
 
 	midlat = (maxlat + minlat) / 2;
 	midlon = (maxlon + minlon) / 2;
 
-	tile2lonlat(file_bbox[0], file_bbox[1], 32, &minlon, &maxlat);
-	tile2lonlat(file_bbox[2], file_bbox[3], 32, &maxlon, &minlat);
+	tile2lonlat_for_projection(file_bbox[0], file_bbox[1], 32, &minlon, &maxlat);
+	tile2lonlat_for_projection(file_bbox[2], file_bbox[3], 32, &maxlon, &minlat);
 
 	if (midlat < minlat) {
 		midlat = minlat;
@@ -2820,11 +2820,11 @@ std::pair<int, metadata> read_input(std::vector<source> &sources, char *fname, i
 	double minlat2 = 0, minlon2 = 0, maxlat2 = 0, maxlon2 = 0;
 	// choose whichever of the two calculated bboxes is narrower
 	if (file_bbox2[2] - file_bbox2[0] < file_bbox1[2] - file_bbox1[0]) {
-		tile2lonlat(file_bbox2[0], file_bbox2[1], 32, &minlon2, &maxlat2);
-		tile2lonlat(file_bbox2[2], file_bbox2[3], 32, &maxlon2, &minlat2);
+		tile2lonlat_for_projection(file_bbox2[0], file_bbox2[1], 32, &minlon2, &maxlat2);
+		tile2lonlat_for_projection(file_bbox2[2], file_bbox2[3], 32, &maxlon2, &minlat2);
 	} else {
-		tile2lonlat(file_bbox1[0], file_bbox1[1], 32, &minlon2, &maxlat2);
-		tile2lonlat(file_bbox1[2], file_bbox1[3], 32, &maxlon2, &minlat2);
+		tile2lonlat_for_projection(file_bbox1[0], file_bbox1[1], 32, &minlon2, &maxlat2);
+		tile2lonlat_for_projection(file_bbox1[2], file_bbox1[3], 32, &maxlon2, &minlat2);
 	}
 
 	std::map<std::string, layermap_entry> merged_lm = merge_layermaps(layermaps);

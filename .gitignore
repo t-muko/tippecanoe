@@ -54,3 +54,6 @@ tests/**/*.geobuf
 
 # Nodejs
 node_modules
+
+# Local extraction used when distro development headers are unavailable
+.deps/
