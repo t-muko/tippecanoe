@@ -318,15 +318,16 @@ void decode(char *fname, int z, unsigned x, unsigned y, std::set<std::string> co
 		}
 	}
 
-	if (z < 0) {
-		sqlite3_stmt *crs_stmt;
-		if (sqlite3_prepare_v2(db, "SELECT value FROM metadata WHERE name = 'crs';", -1, &crs_stmt, NULL) == SQLITE_OK) {
-			if (sqlite3_step(crs_stmt) == SQLITE_ROW) {
-				set_projection_from_crs_if_unset((const char *) sqlite3_column_text(crs_stmt, 0));
-			}
-			sqlite3_finalize(crs_stmt);
+	// Detect the CRS for both whole-file and single-tile decoding
+	sqlite3_stmt *crs_stmt;
+	if (sqlite3_prepare_v2(db, "SELECT value FROM metadata WHERE name = 'crs';", -1, &crs_stmt, NULL) == SQLITE_OK) {
+		if (sqlite3_step(crs_stmt) == SQLITE_ROW) {
+			set_projection_from_crs_if_unset((const char *) sqlite3_column_text(crs_stmt, 0));
 		}
+		sqlite3_finalize(crs_stmt);
+	}
 
+	if (z < 0) {
 		int within = 0;
 
 		if (!pipeline && !stats) {
