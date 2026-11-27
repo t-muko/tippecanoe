@@ -536,6 +536,17 @@ struct tileset_reader {
 				exit(EXIT_SQLITE);
 			}
 
+			sqlite3_stmt *crs_query = NULL;
+			if (sqlite3_prepare_v2(db, "SELECT value FROM metadata WHERE name = 'crs';", -1, &crs_query, NULL) == SQLITE_OK && sqlite3_step(crs_query) == SQLITE_ROW) {
+				const char *source_crs = (const char *) sqlite3_column_text(crs_query, 0);
+				set_projection_from_crs_if_unset(source_crs);
+				if (source_crs != NULL && strcmp(projection->name, source_crs) != 0) {
+					fprintf(stderr, "%s: CRS %s does not match selected projection %s\n", fname, source_crs, projection->name);
+					exit(EXIT_ARGS);
+				}
+			}
+			sqlite3_finalize(crs_query);
+
 			stmt = query;
 			next = NULL;
 		}

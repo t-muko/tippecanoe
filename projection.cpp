@@ -18,6 +18,7 @@ struct projection projections[] = {
 };
 
 struct projection *projection = &projections[0];
+bool projection_was_explicitly_set = false;
 
 // http://wiki.openstreetmap.org/wiki/Slippy_map_tilenames
 void lonlat2tile(double lon, double lat, int zoom, long long *x, long long *y) {
@@ -289,15 +290,30 @@ void decode_quadkey(unsigned long long index, unsigned *wx, unsigned *wy) {
 	}
 }
 
+void set_projection_from_crs_if_unset(const char *crs) {
+	if (projection_was_explicitly_set || projection != projections || crs == NULL) {
+		return;
+	}
+
+	for (struct projection *p = projections; p->name != NULL; p++) {
+		if (strcmp(p->name, crs) == 0 || strcmp(p->alias, crs) == 0) {
+			projection = p;
+			return;
+		}
+	}
+}
+
 void set_projection_or_exit(const char *optarg) {
 	struct projection *p;
 	for (p = projections; p->name != NULL; p++) {
 		if (strcmp(p->name, optarg) == 0) {
 			projection = p;
+			projection_was_explicitly_set = true;
 			break;
 		}
 		if (strcmp(p->alias, optarg) == 0) {
 			projection = p;
+			projection_was_explicitly_set = true;
 			break;
 		}
 	}

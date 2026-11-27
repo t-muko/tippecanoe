@@ -20,6 +20,8 @@ struct projection {
 };
 
 extern struct projection *projection;
+extern bool projection_was_explicitly_set;
+void set_projection_from_crs_if_unset(const char *crs);
 extern struct projection projections[];
 
 extern unsigned long long (*encode_index)(unsigned int wx, unsigned int wy);

@@ -6,9 +6,9 @@ trap 'rm -rf "$TMP"' EXIT
 
 "$ROOT/tippecanoe" --force --projection=EPSG:3067 --minimum-zoom=0 --maximum-zoom=3 \
   --layer=merisuunnittelualueet --output="$TMP/source.mbtiles" "$ROOT/tests/epsg3067/input.json"
-"$ROOT/tile-join" --force --projection=EPSG:3067 \
+"$ROOT/tile-join" --force \
   --output="$TMP/joined.mbtiles" "$TMP/source.mbtiles"
-"$ROOT/tippecanoe-decode" --projection=EPSG:3067 "$TMP/joined.mbtiles" > "$TMP/decoded.json"
+"$ROOT/tippecanoe-decode" "$TMP/joined.mbtiles" > "$TMP/decoded.json"
 
 python3 - "$TMP/joined.mbtiles" "$TMP/decoded.json" <<'PY'
 import json
